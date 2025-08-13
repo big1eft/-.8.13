@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}我的标记{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <h1>我的标记</h1>
+    <p class="lead">显示我添加的所有标记（按创建时间倒序排列）</p>
+
+    {% if marks %}
+    <table class="table table-striped table-hover">
+        <thead class="thead-dark">
+            <tr>
+                <th scope="col">设备编码</th>
+                <th scope="col">序号</th>
+                <th scope="col">标记内容</th>
+                <th scope="col">创建时间</th>
+                <th scope="col">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for mark in marks %}
+            <tr>
+                <td>{{ mark.record.device_code if mark.record else 'N/A' }}</td>
+                <td>{{ mark.record.serial_number if mark.record else 'N/A' }}</td>
+                <td>{{ mark.content }}</td>
+                <td>{{ mark.date_posted.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td>
+                    {% if mark.record %}
+                    <a href="{{ url_for('records.record_detail', device_code=mark.record.device_code, serial_number=mark.record.serial_number) }}" class="btn btn-primary btn-sm mr-1">查看记录</a>
+                    {% else %}
+                    <span class="text-muted">记录不存在</span>
+                    {% endif %}
+                    <a href="{{ url_for('marks.update_mark', mark_id=mark.id) }}" class="btn btn-warning btn-sm mr-1">编辑</a>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteMark({{ mark.id }})">删除</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <div class="alert alert-info" role="alert">
+        您还没有添加任何标记。<a href="{{ url_for('records.home') }}" class="alert-link">去添加标记</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function confirmDeleteMark(markId) {
+        if (confirm('确定要删除这个标记吗？')) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/mark/' + markId + '/delete';
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}

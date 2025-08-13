@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}用户管理{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <h1>用户管理</h1>
+    <p class="lead">管理员可以查看和管理所有用户</p>
+
+    <table class="table table-striped table-hover">
+        <thead class="thead-dark">
+            <tr>
+                <th scope="col">用户名</th>
+                <th scope="col">邮箱</th>
+                <th scope="col">管理员权限</th>
+                <th scope="col">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>
+                    {% if user.is_admin %}
+                    <span class="badge badge-success">是</span>
+                    {% else %}
+                    <span class="badge badge-secondary">否</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if not user.is_admin or (user.is_admin and admin_count > 1) %}
+                    <button onclick="toggleAdminStatus({{ user.id }}, {{ 'true' if user.is_admin else 'false' }})" class="btn {% if user.is_admin %}btn-warning{% else %}btn-success{% endif %} btn-sm mr-1">
+                    {% if user.is_admin %}撤销管理员{% else %}设为管理员{% endif %}
+                </button>
+                    {% endif %}
+                    {% if current_user.id != user.id and (not user.is_admin or (user.is_admin and admin_count > 1)) %}
+                    <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteUser({{ user.id }})")">删除用户</button>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+    function confirmDeleteUser(userId) {
+        if (confirm('确定要删除这个用户吗？')) {
+            fetch('/admin/user/' + userId + '/delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(errData => {
+                        throw new Error(errData.message || `服务器响应错误: ${response.status}`);
+                    }).catch(() => {
+                        throw new Error(`服务器响应错误: ${response.status}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // 删除成功，刷新页面
+                    window.location.reload();
+                } else {
+                    alert('删除失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('删除过程中发生错误: ' + error.message);
+            });
+        }
+    }
+
+    function toggleAdminStatus(userId, isAdmin) {
+        // 检查是否是当前用户尝试撤销自己的管理员权限
+        if (userId === {{ current_user.id }} && isAdmin) {
+            alert('不能撤销自己的管理员权限。');
+            return;
+        }
+
+        const action = isAdmin ? '撤销' : '授予';
+        if (confirm(`确定要${action}该用户的管理员权限吗？`)) {
+            fetch('/admin/user/' + userId + '/toggle_admin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(errData => {
+                        throw new Error(errData.message || `服务器响应错误: ${response.status}`);
+                    }).catch(() => {
+                        throw new Error(`服务器响应错误: ${response.status}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // 更新成功，刷新页面
+                    window.location.reload();
+                } else {
+                    alert('操作失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('操作过程中发生错误: ' + error.message);
+            });
+        }
+    }
+</script>
+{% endblock %}

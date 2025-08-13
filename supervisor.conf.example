@@ -1,0 +1,45 @@
+[program:sqlite_system_app]
+# 命令路径 - 请根据实际虚拟环境路径修改
+command=/home/ubuntu/venv/bin/gunicorn -c gunicorn.conf.py application:app
+
+# 项目目录 - 请根据实际项目路径修改
+directory=/home/ubuntu/sqlite-system-app
+
+# 运行用户 - 请根据实际用户名修改
+user=ubuntu
+
+autostart=true          ; 随Supervisor启动而启动
+autorestart=true        ; 进程崩溃时自动重启
+startsecs=10            ; 启动10秒后没有异常退出，就当作正常启动
+startretries=3          ; 启动失败自动重试次数
+
+# 日志配置 - 请根据实际项目路径修改
+stdout_logfile=/home/ubuntu/sqlite-system-app/logs/supervisor_stdout.log
+stderr_logfile=/home/ubuntu/sqlite-system-app/logs/supervisor_stderr.log
+stdout_logfile_maxbytes=50MB
+stdout_logfile_backups=10
+
+# 环境变量 - 请根据实际虚拟环境路径修改
+environment=PATH="/home/ubuntu/venv/bin:%(ENV_PATH)s",
+            FLASK_CONFIG="production",
+            FLASK_DEBUG="False"
+
+[supervisord]
+# 日志配置 - 请根据实际项目路径修改
+logfile=/home/ubuntu/sqlite-system-app/logs/supervisord.log
+logfile_maxbytes=50MB
+logfile_backups=10
+loglevel=info
+pidfile=/tmp/supervisord.pid
+nodaemon=false
+minfds=1024
+minprocs=200
+
+[rpcinterface:supervisor]
+supervisor.rpcinterface_factory = supervisor.rpcinterface:make_main_rpcinterface
+
+[supervisorctl]
+serverurl=unix:///tmp/supervisor.sock  ; 必须与supervisord配置中的相同
+
+; 包含其他配置文件
+efiles = relative/directory/*.ini

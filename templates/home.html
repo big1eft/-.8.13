@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}首页{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <h1>最近测试记录</h1>
+    <p class="lead">显示最近10条测试记录</p>
+
+    {# 隐藏批量删除功能 #}
+    {% if False and current_user.is_admin %}
+    <form id="batchDeleteForm" method="POST" action="{{ url_for('admin.batch_delete') }}">
+        <button type="submit" class="btn btn-danger mb-3" onclick="return confirm('确定要删除选中的记录吗？')">批量删除</button>
+    {% endif %}
+
+    <table class="table table-striped table-hover">
+        <thead class="thead-dark">
+            <tr>
+                {# 隐藏全选复选框 #}
+                {% if False and current_user.is_admin %}
+                <th scope="col"><input type="checkbox" id="selectAll"></th>
+                {% endif %}
+                <th scope="col">设备编码</th>
+                <th scope="col">序号</th>
+                <th scope="col">测试项目</th>
+                <th scope="col">测试结果</th>
+                <th scope="col">测试时间</th>
+                <th scope="col">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                {# 隐藏记录复选框 #}
+                {% if False and current_user.is_admin %}
+                <td><input type="checkbox" name="record_ids" value="{{ record.device_code }}-{{ record.serial_number }}" form="batchDeleteForm"></td>
+                {% endif %}
+                <td>{{ record.device_code }}</td>
+                <td>{{ record.serial_number }}</td>
+                <td>{{ record.test_item }}</td>
+                <td>
+                    {% if record.test_result %}
+                    <span class="badge badge-success">成功</span>
+                    {% else %}
+                    <span class="badge badge-danger">失败</span>
+                    {% endif %}
+                </td>
+                <td>{{ record.test_time.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                <td>
+                    <a href="{{ url_for('records.record_detail', device_code=record.device_code, serial_number=record.serial_number) }}" class="btn btn-primary btn-sm">查看</a>
+                    {% if current_user.is_admin %}
+                    <a href="{{ url_for('records.update_record', device_code=record.device_code, serial_number=record.serial_number) }}" class="btn btn-warning btn-sm">编辑</a>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete('{{ record.device_code }}', {{ record.serial_number }})">删除</button>
+                    {% endif %}
+                    {% if record.test_result %}
+                    <a href="{{ url_for('marks.new_mark', device_code=record.device_code, serial_number=record.serial_number) }}" class="btn btn-info btn-sm">标记</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if not records %}
+    <div class="alert alert-info" role="alert">
+        暂无测试记录。<a href="{{ url_for('records.new_record') }}" class="alert-link">添加新记录</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // 全选/取消全选功能
+    // 检查selectAll元素是否存在，再添加事件监听器
+    const selectAllCheckbox = document.getElementById('selectAll');
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function(e) {
+            const checkboxes = document.querySelectorAll('input[name="record_ids"]');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = e.target.checked;
+            });
+        });
+    }
+
+    // 删除确认功能
+    function confirmDelete(deviceCode, serialNumber) {
+        if (confirm('确定要删除这条记录吗？')) {
+            fetch('/record/' + deviceCode + '/' + serialNumber + '/delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('服务器响应错误: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('删除失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('删除过程中发生错误: ' + error.message);
+            });
+        }
+    }
+</script>
+{% endblock %}

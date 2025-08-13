@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}编辑测试记录{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h2 class="text-center">编辑测试记录</h2>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    <div class="form-group">
+                        {{ form.device_code.label(class="form-control-label") }}
+                        {{ form.device_code(class="form-control", readonly="readonly") }}
+                        <small class="form-text text-muted mt-1">设备编码是主键，无法编辑。</small>
+                    </div>
+                    <div class="form-group">
+                        {{ form.serial_number.label(class="form-control-label") }}
+                        {{ form.serial_number(class="form-control", readonly="readonly") }}
+                        <small class="form-text text-muted mt-1">序号是主键，无法编辑。</small>
+                    </div>
+                    <div class="form-group">
+                        {{ form.device_name.label(class="form-control-label") }}
+                        {% if form.device_name.errors %}
+                            {{ form.device_name(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.device_name.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.device_name(class="form-control") }}
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        {{ form.device_type.label(class="form-control-label") }}
+                        {% if form.device_type.errors %}
+                            {{ form.device_type(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.device_type.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.device_type(class="form-control") }}
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        {{ form.test_item.label(class="form-control-label") }}
+                        {% if form.test_item.errors %}
+                            {{ form.test_item(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.test_item.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.test_item(class="form-control") }}
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        {{ form.test_result.label(class="form-control-label") }}
+                        {{ form.test_result(class="form-control") }}
+                    </div>
+                    <div class="form-group">
+                        {{ form.test_time.label(class="form-control-label") }}
+                        {% if form.test_time.errors %}
+                            {{ form.test_time(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.test_time.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.test_time(class="form-control") }}
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        {{ form.received_data.label(class="form-control-label") }}
+                        {% if form.received_data.errors %}
+                            {{ form.received_data(class="form-control is-invalid") }}
+                            <div class="invalid-feedback">
+                                {% for error in form.received_data.errors %}
+                                    <span>{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            {{ form.received_data(class="form-control") }}
+                        {% endif %}
+                    </div>
+
+                    <div class="form-group mt-4">
+                        {{ form.submit(class="btn btn-primary btn-block") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

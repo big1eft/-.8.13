@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}测试记录详情{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h2>测试记录详情</h2>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4 font-weight-bold">设备编码:</div>
+                        <div class="col-md-8">{{ record.device_code }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 font-weight-bold">序号:</div>
+                        <div class="col-md-8">{{ record.serial_number }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 font-weight-bold">设备名称:</div>
+                        <div class="col-md-8">{{ record.device.device_name }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 font-weight-bold">设备类型:</div>
+                        <div class="col-md-8">{{ record.device.device_type }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 font-weight-bold">测试项目:</div>
+                        <div class="col-md-8">{{ record.test_item }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 font-weight-bold">测试结果:</div>
+                        <div class="col-md-8">
+                            {% if record.test_result %}
+                            <span class="badge badge-success">成功</span>
+                            {% else %}
+                            <span class="badge badge-danger">失败</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 font-weight-bold">测试时间:</div>
+                        <div class="col-md-8">{{ record.test_time.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 font-weight-bold">接收数据:</div>
+                        <div class="col-md-8">{{ record.received_data }}</div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <a href="{{ url_for('records.export_records', device_code=record.device_code, serial_number=record.serial_number) }}" class="btn btn-info mr-2">导出PDF</a>
+                            <a href="{{ url_for('records.home') }}" class="btn btn-secondary mr-2">返回列表</a>
+                            {% if current_user.is_admin %}
+                            <a href="{{ url_for('records.update_record', device_code=record.device_code, serial_number=record.serial_number) }}" class="btn btn-warning mr-2">编辑记录</a>
+                            <button type="button" class="btn btn-danger" onclick="confirmDeleteRecord('{{ record.device_code }}', {{ record.serial_number }})")">删除记录</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            {% if record.test_result %}
+            <div class="card mb-4">
+                <div class="card-header bg-dark text-white">
+                    <h3>添加标记</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('marks.new_mark', device_code=record.device_code, serial_number=record.serial_number) }}">
+                        {{ form.hidden_tag() }}
+                        <div class="form-group">
+                            {{ form.content.label(class="form-control-label") }}
+                            {% if form.content.errors %}
+                                {{ form.content(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">
+                                    {% for error in form.content.errors %}
+                                        <span>{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.content(class="form-control", rows=3) }}
+                            {% endif %}
+                        </div>
+                        <div class="form-group mt-4">
+                            {{ form.submit(class="btn btn-primary btn-block") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h3>标记列表</h3>
+                </div>
+                <div class="card-body">
+                    {% if record.marks %}
+                    <ul class="list-group">
+                        {% for mark in record.marks %}
+                        <li class="list-group-item mb-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <p>{{ mark.content }}</p>
+                                    <small class="text-muted">由 {{ mark.user.username }} 于 {{ mark.date_posted.strftime('%Y-%m-%d %H:%M:%S') }} 添加</small>
+                                </div>
+                                <div>
+                                    {% if current_user.id == mark.user_id or current_user.is_admin %}
+                                    <a href="{{ url_for('marks.update_mark', mark_id=mark.id) }}" class="btn btn-warning btn-sm mr-1">编辑</a>
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteMark({{ mark.id }})")">删除</button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="alert alert-info" role="alert">
+                        暂无标记
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function confirmDeleteMark(markId) {
+        if (confirm('确定要删除这个标记吗？')) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ url_for('marks.delete_mark', mark_id=0) }}'.replace('0', markId);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+
+    function confirmDeleteRecord(deviceCode, serialNumber) {
+        if (confirm('确定要删除这条记录吗？设备编码和序号是主键，删除后无法恢复。')) {
+            // 使用模板字符串构建URL
+            const url = `/record/${deviceCode}/${serialNumber}/delete`;
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => {
+                if (!response.ok) {
+                    // 尝试从响应中获取错误信息
+                    return response.json().then(errData => {
+                        throw new Error(errData.message || `服务器响应错误: ${response.status}`);
+                    }).catch(() => {
+                        throw new Error(`服务器响应错误: ${response.status}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // 删除成功，重定向到首页
+                    window.location.href = '{{ url_for('records.home') }}';
+                } else {
+                    alert('删除失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('删除过程中发生错误: ' + error.message);
+            });
+        }
+    }
+</script>
+{% endblock %}

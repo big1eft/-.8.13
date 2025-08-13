@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}API接口文档{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <h1>API接口文档</h1>
+    <p class="lead">管理员可以查看和使用以下API接口</p>
+
+    <div class="card mt-4">
+        <div class="card-header bg-primary text-white">
+            <h2>批量添加测试记录</h2>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <h3>URL: <code>/records/batch-add</code></h3>
+            </div>
+            <div class="mb-3">
+                <h3>方法: <code>POST</code></h3>
+            </div>
+            <div class="mb-3">
+                <h3>权限: 管理员</h3>
+            </div>
+            <div class="mb-3">
+                <h3>请求体格式:</h3>
+                <pre class="bg-light p-3 rounded"><code>{
+  "records": [
+    {
+      "device_code": "DEVICE001",
+      "serial_number": 1,
+      "test_item": "功能测试",
+      "test_result": true,
+      "test_time": "2023-10-01 12:00:00",
+      "received_data": "测试数据...",
+      "device_name": "测试设备",
+      "device_type": "类型"
+    }
+  ]
+}</code></pre>
+            </div>
+            <div class="mb-3">
+                <h3>请求参数说明:</h3>
+                <ul class="list-group">
+                    <li class="list-group-item"><strong>device_code</strong>: 设备编码 (必填)</li>
+                    <li class="list-group-item"><strong>serial_number</strong>: 序列号 (必填)</li>
+                    <li class="list-group-item"><strong>test_item</strong>: 测试项目 (必填)</li>
+                    <li class="list-group-item"><strong>test_result</strong>: 测试结果 (必填，布尔值、整数或字符串"success")</li>
+                    <li class="list-group-item"><strong>test_time</strong>: 测试时间 (可选，格式: YYYY-MM-DD HH:MM:SS 或 YYYY-MM-DDTHH:MM:SS)</li>
+                    <li class="list-group-item"><strong>received_data</strong>: 接收数据 (可选)</li>
+                    <li class="list-group-item"><strong>device_name</strong>: 设备名称 (可选，如果设备不存在则创建)</li>
+                    <li class="list-group-item"><strong>device_type</strong>: 设备类型 (可选，如果设备不存在则创建)</li>
+                </ul>
+            </div>
+            <div class="mb-3">
+                <h3>响应格式:</h3>
+                <pre class="bg-light p-3 rounded"><code>{
+  "status": "success",
+  "message": "成功添加 X 条记录，跳过 Y 条已存在记录。"
+}</code></pre>
+            </div>
+            <div class="mb-3">
+                <h3>错误响应格式:</h3>
+                <pre class="bg-light p-3 rounded"><code>{
+  "status": "error",
+  "message": "错误信息描述"
+}</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
